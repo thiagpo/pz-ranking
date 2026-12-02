@@ -18,6 +18,15 @@ R_SANDBOX = f".cache/Server/{SRV}_SandboxVars.lua"
 R_INI = f".cache/Server/{SRV}.ini"
 IGNORAR = [tuple(x) for x in [["2026-10-24 16:20:00", "2026-10-24 18:10:00"], ["2026-10-25 03:44:00", "2026-10-25 03:55:00"]] + CFG.get("ignorar", [])]
 def ignorada(ts): return any(a <= ts <= b for a, b in IGNORAR)
+TEMPORADA = 2
+INICIO = "2026-12-02 21:00:00"
+INICIO_UNIX = int(datetime.datetime.strptime(INICIO, "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp())
+TEMPORADAS = [{"n": 1, "url": "temporada1.json", "inicio": "28/10/2026", "fim": "02/12/2026"}]
+
+
+def logs(kind):
+    rx = re.compile(r"(\d{4}-\d\d-\d\d_\d\d-\d\d)_\w+\.txt$"); ini = INICIO[:16].replace(" ", "_").replace(":", "-")
+    return sorted(f for f in glob.glob(os.path.join(DADOS, kind + "__*.txt")) if (m := rx.search(f)) and m.group(1) >= ini)
 INI_PUBLICO = ["PVP", "PauseEmpty", "GlobalChat", "Open", "SafetySystem", "Map", "Public", "PublicName", "MaxPlayers",
                "SafehousePreventsLootRespawn", "DropOffWhiteListAfterDeath", "NoFire", "AnnounceDeath", "SaveWorldEveryMinutes",
                "PlayerSafehouse", "AdminSafehouse", "SafehouseAllowTrepass", "SafehouseAllowFire", "SafehouseAllowLoot",
@@ -154,7 +163,7 @@ def ler_adm():
         (r"^(.+?) (opened|closed) server\.?$", "servidor", lambda m: "abriu o servidor" if m.group(2) == "opened" else "fechou o servidor", lambda m: ""),
         (r"^(.+?) (.*)$", "outro", lambda m: m.group(2), lambda m: ""),
     ]
-    for f in sorted(glob.glob(os.path.join(DADOS, "admin__*.txt"))):
+    for f in sorted(logs("admin")):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = rx_ts.match(line.strip())
             if not m:
@@ -191,6 +200,8 @@ def ler_poderes():
         ts, user, flag, on = int(parts[0]), parts[1], parts[2], parts[3] == "1"
         nome = PODER_PT.get(flag, flag)
         sts = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        if sts < INICIO:
+            continue
         if on:
             ligado[(user, flag)] = ts; texto = f"ligou {nome}"
         else:
@@ -224,7 +235,7 @@ def ler_bagres():
 def ler_online():
     online = set()
     rxn = re.compile(r"(\d{4}-\d\d-\d\d_\d\d-\d\d)_user")
-    arqs = [f for f in glob.glob(os.path.join(DADOS, "user__*.txt")) if rxn.search(f)]
+    arqs = [f for f in logs("user") if rxn.search(f)]
     atual = max(arqs, key=lambda f: rxn.search(f).group(1)) if arqs else None
     for f in ([atual] if atual else []):
         for line in open(f, encoding="utf-8", errors="ignore"):
@@ -243,7 +254,7 @@ def ler_atividade():
     rx = re.compile(r'^\[(\d\d)-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)[^\]]*\] \d+ "([^"]+)" (\S+)')
     CATS = [("horsemod.", "horse"), ("RadArchery.bowStrainHold", "arrows"), ("that_damn_lib.silentPartInstall", "parts"), ("vehicle.installPart", "parts"),
             ("animal.", "animals"), ("map.setKnownInSquares", "maps"), ("SkillRecoveryJournal.", "journal"), ("object.emptyTrash", "trash")]
-    for f in glob.glob(os.path.join(DADOS, "cmd__*.txt")):
+    for f in logs("cmd"):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = rx.match(line)
             if not m:
@@ -253,19 +264,19 @@ def ler_atividade():
                 if cmd.startswith(pref):
                     acts[m.group(7)][cat] += 1
                     break
-    for f in glob.glob(os.path.join(DADOS, "chat__*.txt")):
+    for f in logs("chat"):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = re.search(r"Got message:ChatMessage\{chat=\w+, author='([^']+)'", line)
             if m:
                 chat[m.group(1)] += 1
-    for f in glob.glob(os.path.join(DADOS, "clientactionlog__*.txt")):
+    for f in logs("clientactionlog"):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = re.search(r"\[ISEnterVehicle\]\[([^\]]+)\]\[[^\]]*\]\[([^\]]*)\]", line)
             if m:
                 drives[m.group(1)] += 1; veics[m.group(1)].add(m.group(2))
     sess = collections.defaultdict(list); aberta = {}
     rxu = re.compile(r'^\[(\d\d)-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)[^\]]*\] (?:\d+ )?"([^"]+)" (fully connected|disconnected player)')
-    for f in sorted(glob.glob(os.path.join(DADOS, "user__*.txt"))):
+    for f in sorted(logs("user")):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = rxu.match(line)
             if not m:
@@ -420,7 +431,7 @@ def montar():
             if (perk, l) not in d or ts < d[(perk, l)]:
                 d[(perk, l)] = ts
     rx = re.compile(r"^\[(\d\d)-(\d\d)-(\d\d) (\d\d:\d\d:\d\d)[^\]]*\] \[(\d+)\]\[([^\]]*)\]\[([^\]]*)\]\[([^\]]*)\](.*)$")
-    for f in sorted(glob.glob(os.path.join(DADOS, "perklog__*.txt"))):
+    for f in sorted(logs("perklog")):
         for line in open(f, encoding="utf-8", errors="ignore"):
             m = rx.match(line.strip())
             if not m:
@@ -488,6 +499,8 @@ def montar():
     players = {}
     for cid, kv in chars.items():
         u = kv.get("username", "")
+        if int(float(kv.get("lastSeenRealTimestamp", 0) or 0)) < INICIO_UNIX:
+            continue
         p = players.setdefault(u, {"kills": 0, "distance": 0.0, "gametime": 0.0, "daily": 0, "broken": 0, "alive": None,
                                    "name": None, "last": 0, "cur_kills": 0, "chars": [], "brokenList": collections.Counter()})
         k = int(float(kv.get("lastSeenKills", 0) or 0))
@@ -556,6 +569,7 @@ def montar():
             "generated": datetime.datetime.now(tz).strftime("%d/%m/%Y %H:%M"),
             "generatedIso": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "server": {"nome": CFG.get("nome", ""), "versao": CFG.get("versao", ""), "pop": CFG.get("pop", "")},
+            "temporada": TEMPORADA, "temporadas": TEMPORADAS,
             "online": sorted(online), "players": out,
             "dict": {"traits": dic["traits"], "profs": dic["profs"], "icons": icones, "wcat": wcat}}
     usados = set()

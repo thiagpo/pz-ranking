@@ -52,6 +52,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .live{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 60%,transparent);animation:pulse 2s infinite}
 .live.stale i{background:var(--amber);animation:none}
+.season{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 8px;max-width:46vw}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){ .live i{animation:none} }
 @media (max-width:700px){
@@ -314,6 +315,7 @@ footer{margin-top:40px;font-size:12px;color:var(--dim);display:flex;justify-cont
     <a href="#servidor" data-v="srv">Servidor</a>
     <a href="#adm" data-v="adm">ADM Abuser</a>
   </nav>
+  <select id="season" class="season" aria-label="Temporada" hidden></select>
   <div class="live" id="live" title="A página busca dados novos a cada minuto"><i></i><span id="livetxt">ao vivo</span></div>
 </div></div>
 </head>
@@ -972,18 +974,34 @@ function route(){
 function renderAll(){ renderHome(); route(); document.getElementById('foot').textContent='Atualizado em '+data.generated+' · horários de Brasília'; }
 
 /* ---------- live refresh ---------- */
-let lastGen=null;
+let lastGen=null, LIVE=null, season=null;
+function seasons(){
+  const sel=document.getElementById('season'), t=(LIVE&&LIVE.temporadas)||[];
+  sel.hidden=!t.length; if(!t.length) return;
+  sel.innerHTML=`<option value="">Temporada ${esc(LIVE.temporada||'')} · atual</option>`+t.map(x=>`<option value="${esc(x.url)}">Temporada ${esc(x.n)} · ${esc(x.inicio)} a ${esc(x.fim)}</option>`).join('');
+  sel.value=season||'';
+  sel.onchange=async()=>{
+    season=sel.value||null;
+    if(!season){ prep(LIVE); renderAll(); setLive((Date.now()-new Date(LIVE.generatedIso))/6e4<30); refresh(); return; }
+    try{
+      const r=await fetch(season+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw 0;
+      prep(await r.json()); renderAll();
+      document.getElementById('live').classList.add('stale'); document.getElementById('livetxt').textContent='temporada encerrada';
+    }catch(e){ season=null; sel.value=''; }
+  };
+}
 function setLive(ok){ const el=document.getElementById('live'); el.classList.toggle('stale',!ok); document.getElementById('livetxt').textContent=ok?'ao vivo · '+data.generated.slice(11):'dados de '+data.generated; }
 async function refresh(){
+  if(season) return;
   try{
     const r=await fetch(DATA_URL+(DATA_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw 0;
     const d=await r.json();
-    if(d.generatedIso!==lastGen){ lastGen=d.generatedIso; prep(d); renderAll(); }
+    if(d.generatedIso!==lastGen){ lastGen=d.generatedIso; LIVE=d; prep(d); renderAll(); seasons(); }
     const age=(Date.now()-new Date(d.generatedIso))/6e4; setLive(age<30);
   }catch(e){ if(location.protocol.startsWith('http')) setLive(false); }
 }
-prep(JSON.parse(document.getElementById('data').textContent)); lastGen=data.generatedIso; renderAll(); setLive((Date.now()-new Date(data.generatedIso))/6e4<30);
+LIVE=JSON.parse(document.getElementById('data').textContent); prep(LIVE); lastGen=data.generatedIso; renderAll(); seasons(); setLive((Date.now()-new Date(data.generatedIso))/6e4<30);
 addEventListener('hashchange',route);
 if(location.protocol.startsWith('http')){ refresh(); setInterval(refresh,REFRESH_SEC*1000); }
 </script>
