@@ -50,17 +50,15 @@ def baixar():
     s.get_channel().settimeout(120)
     for f in glob.glob(os.path.join(DADOS, "stats__*.txt")):
         os.remove(f)
-    for f in s.listdir(R_STATS):
-        if f.endswith(".txt"):
-            s.get(posixpath.join(R_STATS, f), os.path.join(DADOS, "stats__" + f))
     for f in glob.glob(os.path.join(DADOS, "bagres__*.txt")):
         os.remove(f)
-    try:
-        for f in s.listdir(R_BAGRES):
-            if f.endswith(".txt"):
-                s.get(posixpath.join(R_BAGRES, f), os.path.join(DADOS, "bagres__" + f))
-    except IOError:
-        pass
+    for pasta, prefixo in [(R_STATS, "stats__"), (R_BAGRES, "bagres__")]:
+        try:
+            for f in s.listdir(pasta):
+                if f.endswith(".txt"):
+                    s.get(posixpath.join(pasta, f), os.path.join(DADOS, prefixo + f))
+        except IOError:
+            pass
 
     def walk(d):
         for e in s.listdir_attr(d):
