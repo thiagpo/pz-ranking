@@ -41,25 +41,28 @@ button{font:inherit;color:inherit}
 /* nav */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-.nav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;padding-block:8px 4px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-size:26px;letter-spacing:.04em;line-height:1}
 .logo svg{width:28px;height:28px;color:var(--red)}
 .logo small{display:block;font-family:var(--ui);font-size:10px;letter-spacing:.22em;color:var(--mute);font-weight:700;margin-top:2px}
-.nav nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.nav nav{display:flex;gap:2px;order:3;flex-basis:100%;min-width:0;margin-left:-12px;overflow-x:auto;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.tools{display:flex;align-items:center;gap:14px;margin-left:auto}
 .nav nav a{text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 12px;border-radius:6px;white-space:nowrap}
 .nav nav a:hover{color:var(--fg);background:var(--bg3)}
 .nav nav a.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--red)}
 .live{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 60%,transparent);animation:pulse 2s infinite}
 .live.stale i{background:var(--amber);animation:none}
-.season{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:5px 8px;max-width:46vw}
+.season{appearance:none;-webkit-appearance:none;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%238d98a3%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fg);border:1px solid var(--line);border-radius:6px;font-family:var(--ui);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 26px 6px 10px;cursor:pointer;max-width:52vw}
+.season:hover{border-color:var(--line2)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){ .live i{animation:none} }
 @media (max-width:700px){
   .nav .in{flex-wrap:wrap;gap:8px 12px}
   .logo{font-size:22px} .logo span>span{display:none}
-  .live{margin-left:auto}
-  .nav nav{order:3;flex-basis:100%;margin-left:0;min-width:0;padding-bottom:2px}
+  .tools{gap:10px}
+  .nav nav{margin-left:-10px;padding-bottom:2px}
   .nav nav a{padding:6px 10px;font-size:13px}
 }
 
@@ -315,8 +318,10 @@ footer{margin-top:40px;font-size:12px;color:var(--dim);display:flex;justify-cont
     <a href="#servidor" data-v="srv">Servidor</a>
     <a href="#adm" data-v="adm">ADM Abuser</a>
   </nav>
-  <select id="season" class="season" aria-label="Temporada" hidden></select>
-  <div class="live" id="live" title="A página busca dados novos a cada minuto"><i></i><span id="livetxt">ao vivo</span></div>
+  <div class="tools">
+    <select id="season" class="season" aria-label="Temporada" hidden></select>
+    <div class="live" id="live" title="A página busca dados novos a cada minuto"><i></i><span id="livetxt">ao vivo</span></div>
+  </div>
 </div></div>
 </head>
 <body>
@@ -978,7 +983,7 @@ let lastGen=null, LIVE=null, season=null;
 function seasons(){
   const sel=document.getElementById('season'), t=(LIVE&&LIVE.temporadas)||[];
   sel.hidden=!t.length; if(!t.length) return;
-  sel.innerHTML=`<option value="">Temporada ${esc(LIVE.temporada||'')} · atual</option>`+t.map(x=>`<option value="${esc(x.url)}">Temporada ${esc(x.n)} · ${esc(x.inicio)} a ${esc(x.fim)}</option>`).join('');
+  sel.innerHTML=`<option value="">Temporada ${esc(LIVE.temporada||'')} · atual</option>`+t.map(x=>`<option value="${esc(x.url)}">Temporada ${esc(x.n)} · ${esc((x.inicio||'').slice(0,5))} a ${esc((x.fim||'').slice(0,5))}</option>`).join('');
   sel.value=season||'';
   sel.onchange=async()=>{
     season=sel.value||null;
@@ -990,7 +995,7 @@ function seasons(){
     }catch(e){ season=null; sel.value=''; }
   };
 }
-function setLive(ok){ const el=document.getElementById('live'); el.classList.toggle('stale',!ok); document.getElementById('livetxt').textContent=ok?'ao vivo · '+data.generated.slice(11):'dados de '+data.generated; }
+function setLive(ok){ const el=document.getElementById('live'); el.classList.toggle('stale',!ok); document.getElementById('livetxt').textContent=ok?'ao vivo · '+data.generated.slice(11):'dados de '+data.generated.slice(0,5)+' '+data.generated.slice(11); }
 async function refresh(){
   if(season) return;
   try{
