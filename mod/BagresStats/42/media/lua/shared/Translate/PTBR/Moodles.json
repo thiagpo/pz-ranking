@@ -1,0 +1,8 @@
+{
+    "Moodles_RestTaken_Good_lvl4": "Respirando aliviado",
+    "Moodles_RestTaken_Good_desc_lvl4": "Você recuperou totalmente o fôlego.",
+    "Moodles_RestTaken_OptionIncludeSittingInCar": "Incluir sentado no carro",
+    "Moodles_RestTaken_OptionIncludeSittingInCarTooltip": "Quando ligado, o moodle Respirando aliviado aparece ao atingir resistência cheia sentado num carro.",
+    "Moodles_RestTaken_OptionResumeNormalSpeed": "Parar o avanço rápido ao encher a resistência",
+    "Moodles_RestTaken_OptionResumeNormalSpeedTooltip": "Quando ligado, qualquer avanço rápido feito descansando ou sentado para ao atingir resistência cheia, e o jogo volta à velocidade normal."
+}
