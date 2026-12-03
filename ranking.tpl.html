@@ -578,6 +578,8 @@ add('gold25','platina','🏅','Colecionador de Ouro','25 conquistas de ouro',p=>
 add('plat10','platina','💎','Lenda da Base','10 conquistas de platina',p=>cntTier(p,'platina')>=10,p=>cntTier(p,'platina')/10);
 add('lenda','platina','🌟','Bagre Supremo','Todas as conquistas de ouro',p=>cntTier(p,'ouro')>=A.filter(a=>a.tier==='ouro').length,p=>cntTier(p,'ouro')/A.filter(a=>a.tier==='ouro').length);
 const TIER_ORDER = {bronze:0,prata:1,ouro:2,platina:3,bagre:4};
+const A_ALL=A.slice(), T1_ONLY=new Set(['lab5','lab20','vacina','cura','seringa']);
+const soT1=()=>(data.temporada||1)<2;
 
 /* ---------- titles (per current character) ---------- */
 const TITLES = [
@@ -608,6 +610,7 @@ let sortKey='curKills', asc=false, onlyAlive=false, onlyOnline=false;
 
 function prep(d){
   data = d; P = d.players.slice();
+  A.splice(0,A.length,...A_ALL.filter(a=>soT1()||!T1_ONLY.has(a.id)));
   P.sort((a,b)=>(b.curKills-a.curKills)||(b.kills-a.kills)).forEach((p,i)=>{
     p.pos=i+1; p.skBest=Object.fromEntries(p.skillsBest||[]); p.skBestArr=p.skillsBest||[]; p.skCur=p.skillsCur||{};
     p.chars=p.chars||[]; p.traits=p.traits||[]; p.favs=p.favs||[];
@@ -684,7 +687,7 @@ document.getElementById('fAlive').onclick=e=>{onlyAlive=!onlyAlive; e.target.cla
 document.getElementById('fOnline').onclick=e=>{onlyOnline=!onlyOnline; e.target.classList.toggle('on',onlyOnline); renderRows();};
 
 function renderTitles(){
-  document.getElementById('titles').innerHTML=TITLES.map(([ic,name,key,unit])=>{
+  document.getElementById('titles').innerHTML=TITLES.filter(t=>soT1()||t[2]!=='@labN').map(([ic,name,key,unit])=>{
     let best=[],bv=0;
     for(const p of P){ const val=key.startsWith('@')?(getv(p,key.slice(1))||0):(p.skCur[key]||0); if(val>bv){bv=val;best=[p];} else if(val===bv&&val>0) best.push(p); }
     const icon=key.startsWith('@')?gi(TITLE_ICON[key],ic,'big'):si(key,'big')||ic;
