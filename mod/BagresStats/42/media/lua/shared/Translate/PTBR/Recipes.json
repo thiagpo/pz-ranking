@@ -493,5 +493,8 @@
     "Recipe_84gmCbodyMakeFrontSideWindow": "Fazer Vidro Lateral Dianteiro do GM C-body 84",
     "Recipe_84gmCbodyMakeRearSideWindow": "Fazer Vidro Lateral Traseiro do GM C-body 84",
     "Recipe_84gmCbodyMakeCoupeRearSideWindow": "Fazer Vidro Lateral Traseiro do GM C-body 84 Cupê",
-    "Recipe_84gmCbodyMakeRearWindshield": "Fazer Vidro Traseiro do GM C-body 84"
+    "Recipe_84gmCbodyMakeRearWindshield": "Fazer Vidro Traseiro do GM C-body 84",
+    "AssembleAndUpdateRepeaterMap": "Montar e Atualizar Mapa do Repetidor",
+    "DrawExtractionZoneMap": "Desenhar Mapa da Zona de Extração",
+    "CraftAdvancedRadioAntenna": "Fabricar Antena de Rádio Avançada"
 }
