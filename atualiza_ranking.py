@@ -156,7 +156,7 @@ def ler_adm():
         (r"^(.+?) created a horde of (\d+) zombies near (-?\d+),(-?\d+)\.?$", "horda", lambda m: f"criou uma horda de {m.group(2)} zumbis em {m.group(3)},{m.group(4)}", lambda m: ""),
         (r"^(.+?) removed zombies near (-?\d+),(-?\d+)\.?$", "limpeza", lambda m: f"removeu zumbis perto de {m.group(2)},{m.group(3)}", lambda m: ""),
         (r"^(.+?) added item (\S+) in (.+?)'s inventory\.?$", "item", lambda m: f"criou o item {m.group(2).replace('Base.', '')} para {m.group(3)}", lambda m: m.group(3)),
-        (r"^(.+?) added ([\d.]+) (\w+) xp's to (.+?)\.?$", "xp", lambda m: f"deu {m.group(2)} de XP em {m.group(3)} para {m.group(4)}", lambda m: m.group(4)),
+        (r"^(.+?) added (-?)([\d.]+) (\w+) xp's to (.+?)\.?$", "xp", lambda m: f"{'tirou' if m.group(2) else 'deu'} {m.group(3)} de XP em {m.group(4)} {'de' if m.group(2) else 'para'} {m.group(5)}", lambda m: m.group(5)),
         (r"^(.+?) (banned|unbanned|kicked) (.+?)\.?$", "ban", lambda m: f"{ {'banned': 'baniu', 'unbanned': 'desbaniu', 'kicked': 'expulsou'}[m.group(2)] } {m.group(3)}", lambda m: m.group(3)),
         (r"^(.+?) (opened|closed) server\.?$", "servidor", lambda m: "abriu o servidor" if m.group(2) == "opened" else "fechou o servidor", lambda m: ""),
         (r"^(.+?) (.*)$", "outro", lambda m: m.group(2), lambda m: ""),
