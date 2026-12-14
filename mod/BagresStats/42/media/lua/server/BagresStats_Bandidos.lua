@@ -30,7 +30,7 @@ local function instalar()
         desarmar()
         return r
     end
-    if next(BanditCustom.banditData or {}) then desarmar() end
+    for _ in pairs(BanditCustom.banditData or {}) do desarmar() break end
 end
 
 instalar()
