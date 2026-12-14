@@ -1,0 +1,8 @@
+module Base
+{
+    /* Bagres Stats: mantem o nome de layout do Neat Crafting no dicionario do mundo apos a remocao do mod */
+    xuiLayout NC_HandCraftPanelLayout
+    {
+        xuiLuaClass = ISPanel,
+    }
+}
