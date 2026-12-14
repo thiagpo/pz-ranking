@@ -308,5 +308,17 @@
     "Sandbox_WQS_ZoneMap_random_txt_tooltip": "Se a zona de extração for aleatória, permite escolher quais zonas (inclusive de mapas de mods) entram no sorteio. \\n Se uma zona fixa for escolhida, este parâmetro é ignorado.",
     "Sandbox_WQS_ZoneMap_random_optlist_option1": "Aleatória entre todas as zonas",
     "Sandbox_WQS_ZoneMap_random_optlist_option2": "Aleatória só entre as zonas de Louisville",
-    "Sandbox_WQS_ZoneMap_random_optlist_option3": "Aleatória excluindo as zonas de Louisville"
+    "Sandbox_WQS_ZoneMap_random_optlist_option3": "Aleatória excluindo as zonas de Louisville",
+    "Sandbox_MWPWeapons": "Armas MWP",
+    "Sandbox_MWPWeapons_SpawnRate": "Frequência das armas",
+    "Sandbox_MWPWeapons_SpawnRate_tooltip": "Com que frequência as armas brancas do MWP aparecem em contêineres. Normal = ajuste padrão do pacote. Escala todas igualmente, então as raras continuam raras em relação às comuns. Soma com as opções de raridade de loot do jogo. Personalizado usa o multiplicador abaixo.",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option1": "Extremamente raras",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option2": "Raras",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option3": "Normal",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option4": "Comuns",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option5": "Abundantes",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option6": "Nenhuma",
+    "Sandbox_MWPWeapons_SpawnRateOpt_option7": "Personalizado",
+    "Sandbox_MWPWeapons_CustomSpawnMultiplier": "Multiplicador personalizado",
+    "Sandbox_MWPWeapons_CustomSpawnMultiplier_tooltip": "Usado só quando a frequência está em Personalizado. 1.0 = ajuste Normal, 0 = não aparece em contêineres, 10 = 2,5x o padrão Abundantes. Referência: Extremamente raras 0.1, Raras 0.5, Comuns 2, Abundantes 4."
 }
