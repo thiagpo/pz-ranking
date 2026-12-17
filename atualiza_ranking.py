@@ -62,10 +62,15 @@ def baixar():
         except IOError:
             pass
 
+    ini_pasta = INICIO[:10]
+
     def walk(d):
         for e in s.listdir_attr(d):
             p = posixpath.join(d, e.filename)
             if e.longname.startswith("d"):
+                m = re.search(r"(\d{4}-\d\d-\d\d)_\d\d-\d\d$", e.filename)
+                if m and m.group(1) < ini_pasta:
+                    continue
                 yield from walk(p)
             elif e.filename.endswith(TIPOS):
                 yield p
