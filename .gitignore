@@ -8,4 +8,4 @@ gera_icones.py
 gera_dicionario.py
 icons/
 __pycache__/
-restart_key.txt
+restart_key*.txt
