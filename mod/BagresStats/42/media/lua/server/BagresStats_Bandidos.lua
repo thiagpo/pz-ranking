@@ -1,4 +1,6 @@
--- Bagres Stats: bandidos (mod Bandits) sem armas de fogo; quem ficaria desarmado recebe uma arma branca
+-- Bagres Stats: bandidos (mod Bandits) sem armas de fogo; quem ficaria desarmado recebe uma arma branca.
+-- Clas hostis atacam em grupos de pelo menos GRUPO_MIN pessoas.
+local GRUPO_MIN = 15
 local RESERVA = { "Base.BaseballBat", "Base.Crowbar", "Base.Machete", "Base.HandAxe", "Base.PipeWrench", "Base.LeadPipe", "Base.MeatCleaver", "Base.Hammer" }
 
 local function escolher(id)
@@ -21,6 +23,20 @@ local function desarmar()
     print("[BagresStats] bandidos sem armas de fogo: " .. fogo .. " (" .. branca .. " receberam arma branca)")
 end
 
+local function reforcar()
+    local mult = (SandboxVars and SandboxVars.Bandits and SandboxVars.Bandits.General_SpawnMultiplier) or 1
+    local minimo, n = math.ceil(GRUPO_MIN / mult), 0
+    for _, clan in pairs(BanditCustom.clanData or {}) do
+        local sp = clan.spawn
+        if sp and not sp.friendly and not sp.wanderer then
+            sp.groupMin = math.max(tonumber(sp.groupMin) or 1, minimo)
+            sp.groupMax = math.max(tonumber(sp.groupMax) or 1, sp.groupMin)
+            n = n + 1
+        end
+    end
+    print("[BagresStats] clas hostis com grupo minimo " .. GRUPO_MIN .. ": " .. n)
+end
+
 local function instalar()
     if not BanditCustom or BanditCustom.bagresSemFogo then return end
     BanditCustom.bagresSemFogo = true
@@ -28,9 +44,10 @@ local function instalar()
     BanditCustom.Load = function(...)
         local r = carregar(...)
         desarmar()
+        reforcar()
         return r
     end
-    for _ in pairs(BanditCustom.banditData or {}) do desarmar() break end
+    for _ in pairs(BanditCustom.banditData or {}) do desarmar() reforcar() break end
 end
 
 instalar()
