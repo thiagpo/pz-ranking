@@ -9,8 +9,8 @@ if not _cfg and os.path.exists(os.path.join(AQUI, "segredos.json")):
     _cfg = open(os.path.join(AQUI, "segredos.json"), encoding="utf-8").read()
 CFG = json.loads(_cfg or "{}")
 SRV = CFG.get("server", "")
-R_STATS = ".cache/Lua/ttf_stats_mp"
-R_BAGRES = ".cache/Lua/bagres_stats"
+R_STATS = (".cache/Lua/ttf_stats_mp", ".cache/mod_storage/twistonfirestatsmpstable/ttf_stats_mp")
+R_BAGRES = (".cache/Lua/bagres_stats", ".cache/mod_storage/bagresstats/bagres_stats")
 R_LOGS = ".cache/Logs"
 R_PLAYERS = f".cache/Saves/Multiplayer/{SRV}/players.db"
 R_USERS = f".cache/db/{SRV}.db"
@@ -54,13 +54,14 @@ def baixar():
         os.remove(f)
     for f in glob.glob(os.path.join(DADOS, "bagres__*.txt")):
         os.remove(f)
-    for pasta, prefixo in [(R_STATS, "stats__"), (R_BAGRES, "bagres__")]:
-        try:
-            for f in s.listdir(pasta):
-                if f.endswith(".txt"):
-                    s.get(posixpath.join(pasta, f), os.path.join(DADOS, prefixo + f))
-        except IOError:
-            pass
+    for pastas, prefixo in [(R_STATS, "stats__"), (R_BAGRES, "bagres__")]:
+        for pasta in pastas:
+            try:
+                for f in s.listdir(pasta):
+                    if f.endswith(".txt"):
+                        s.get(posixpath.join(pasta, f), os.path.join(DADOS, prefixo + f))
+            except IOError:
+                pass
 
     ini_pasta = INICIO[:10]
 
